@@ -43,7 +43,7 @@ export const sections = [
 
 export const siteConfig = {
   // 사이트 이름 — 헤더 로고, 브라우저 탭 제목에 쓰입니다.
-  name: "INSEO_포트폴리오",
+  name: "SEO_포트폴리오",
   // 사이트 설명 — 검색 결과에 보이는 문장입니다.
   description: "개인프로젝트를 정리한 포트폴리오입니다.",
 
