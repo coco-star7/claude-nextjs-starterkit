@@ -1,79 +1,54 @@
 import type { Metadata } from "next"
-import { Activity, CreditCard, DollarSign, Users } from "lucide-react"
+import { Suspense } from "react"
+import { Settings } from "lucide-react"
 
+import { NotionItemList } from "@/components/notion/notion-item-list"
+import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { isNotionConfigured } from "@/lib/notion/client"
 
-// 이 페이지의 브라우저 탭 제목: "대시보드 | 스타터킷"
+// 이 페이지의 브라우저 탭 제목
 export const metadata: Metadata = { title: "대시보드" }
 
-// 화면 확인용 가짜 데이터입니다. 실제 서비스에서는 서버/DB에서 가져온 값으로 바꾸세요.
-const stats = [
-  {
-    title: "총 매출",
-    value: "₩12,345,000",
-    note: "지난달 대비 +12%",
-    icon: DollarSign,
-  },
-  {
-    title: "신규 가입자",
-    value: "+2,350",
-    note: "지난달 대비 +18%",
-    icon: Users,
-  },
-  {
-    title: "주문 건수",
-    value: "+12,234",
-    note: "지난달 대비 +5%",
-    icon: CreditCard,
-  },
-  { title: "활성 사용자", value: "573", note: "최근 1시간", icon: Activity },
-]
-
-/** 대시보드 페이지: 요약 카드 4개와 최근 활동 영역을 보여주는 샘플입니다. */
+/**
+ * 대시보드 페이지: 연결한 Notion 데이터베이스의 항목을 보여줍니다.
+ *
+ * - 환경변수(.env.local)가 없으면 → 설정 방법 안내
+ * - 있으면 → Notion 목록 (불러오는 동안은 회색 뼈대 화면)
+ */
 export default function DashboardPage() {
   return (
     <>
       <PageHeader
         title="대시보드"
-        description="서비스 현황을 한눈에 확인하세요."
+        description="연결한 Notion 데이터베이스의 내용을 확인하세요."
       />
 
-      {/* 모바일 1칸 → 태블릿 2칸 → 데스크톱 4칸 */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map(({ title, value, note, icon: Icon }) => (
-          <Card key={title}>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardDescription>{title}</CardDescription>
-                <Icon className="size-4 text-muted-foreground" />
-              </div>
-              <CardTitle className="text-2xl">{value}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-xs text-muted-foreground">{note}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>최근 활동</CardTitle>
-          <CardDescription>
-            이 영역에 표나 목록을 넣어 확장하세요.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
-          아직 표시할 활동이 없습니다.
-        </CardContent>
-      </Card>
+      {isNotionConfigured() ? (
+        // Suspense: 목록을 기다리는 동안 fallback(뼈대 화면)을 먼저 보여줍니다.
+        // (비유: 음식이 나오기 전에 빈 접시부터 깔아 두기)
+        <Suspense fallback={<ListSkeleton />}>
+          <NotionItemList />
+        </Suspense>
+      ) : (
+        <EmptyState
+          icon={Settings}
+          title="Notion 설정이 필요해요"
+          description="my-app/.env.example 을 복사해 .env.local 을 만들고 NOTION_TOKEN, NOTION_DATA_SOURCE_ID 를 채운 뒤 개발 서버를 다시 켜 주세요."
+        />
+      )}
     </>
+  )
+}
+
+/** 목록을 불러오는 동안 보여줄 회색 뼈대 화면 */
+function ListSkeleton() {
+  return (
+    <div className="flex flex-col gap-3">
+      {Array.from({ length: 5 }).map((_, index) => (
+        <Skeleton key={index} className="h-12 w-full" />
+      ))}
+    </div>
   )
 }
