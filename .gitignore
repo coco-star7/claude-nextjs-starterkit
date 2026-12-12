@@ -1,0 +1,11 @@
+# 저장소 루트용 무시 목록 (앱 전용 목록은 my-app/.gitignore)
+
+# 비밀값 파일: Slack 알림 훅(.claude/hooks/slack-notify.js)이 루트의 .env.local 에서
+# SLACK_WEBHOOK_URL 을 읽습니다. 이런 비밀 열쇠가 실수로 올라가지 않게 막습니다.
+.env*
+
+# Claude Code 개인 설정 (권한 허용 목록 등, 사람마다 다름)
+.claude/settings.local.json
+
+# 브라우저 시험 도구(Playwright)가 남기는 화면 기록
+.playwright-mcp/

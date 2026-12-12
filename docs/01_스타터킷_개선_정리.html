@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notion 스타터킷 개선 정리 (2026-12-12)</title>
+<style>
+/* ===== 색상 변수: learning/_서식/보기용_서식.html 과 같은 색 체계 ===== */
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#18212F; --muted:#5B6676; --line:#D3D9E1;
+  --copper:#9A5B25; --copper-soft:#F3E6DA; --done:#2E7566; --done-soft:#DCEEEA;
+  --warn:#A8452F; --warn-soft:#F6E1DB;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161C; --surface:#1A2029; --ink:#E6EAF0; --muted:#9AA5B4; --line:#2C3440;
+    --copper:#D9925A; --copper-soft:#3A2B20; --done:#5DB3A0; --done-soft:#1F3631;
+    --warn:#E08A72; --warn-soft:#3B241E;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12161C; --surface:#1A2029; --ink:#E6EAF0; --muted:#9AA5B4; --line:#2C3440;
+  --copper:#D9925A; --copper-soft:#3A2B20; --done:#5DB3A0; --done-soft:#1F3631;
+  --warn:#E08A72; --warn-soft:#3B241E;
+  color-scheme: dark;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif; line-height:1.75; }
+main{ max-width:820px; margin:0 auto; padding:32px 16px 64px; }
+h1{ font-size:1.6rem; margin:0 0 8px; }
+.meta{ color:var(--muted); font-size:.9rem; margin-bottom:20px; }
+section{ background:var(--surface); border:1px solid var(--line); border-radius:12px;
+  padding:20px 24px; margin-bottom:16px; }
+h2{ font-size:1.1rem; margin:0 0 10px; color:var(--copper); }
+h3{ font-size:1rem; margin:18px 0 6px; }
+ul,ol{ margin:0; padding-left:1.3em; }
+li{ margin:2px 0; }
+.note{ background:var(--copper-soft); border-radius:8px; padding:10px 14px; margin:10px 0; }
+.ok{ background:var(--done-soft); border-radius:8px; padding:10px 14px; margin:10px 0; }
+.warn{ background:var(--warn-soft); border-radius:8px; padding:10px 14px; margin:10px 0; }
+code,pre{ font-family:Consolas,monospace; background:var(--bg); border-radius:6px; }
+code{ padding:1px 6px; font-size:.92em; }
+pre{ padding:12px 14px; overflow-x:auto; font-size:.88rem; line-height:1.6; }
+table{ width:100%; border-collapse:collapse; font-size:.93rem; margin:8px 0; }
+th,td{ border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+th{ background:var(--bg); }
+/* 목차 */
+nav ol{ columns:2; column-gap:24px; }
+nav a{ color:var(--ink); }
+/* 단계 카드: 번호 동그라미 + 내용 */
+.step{ display:flex; gap:14px; padding:14px 0; border-top:1px dashed var(--line); }
+.step:first-of-type{ border-top:none; }
+.num{ flex:0 0 32px; height:32px; border-radius:50%; background:var(--copper); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:700; }
+.step h3{ margin:2px 0 4px; }
+.tag{ display:inline-block; font-size:.78rem; color:var(--muted); border:1px solid var(--line);
+  border-radius:999px; padding:0 8px; margin-left:6px; font-weight:400; }
+/* 흐름도: 상자와 화살표 */
+.flow{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 14px; }
+.box{ border:1.5px solid var(--copper); border-radius:8px; padding:6px 10px; font-size:.88rem;
+  background:var(--surface); text-align:center; }
+.box small{ display:block; color:var(--muted); font-size:.75rem; }
+.box.browser{ border-color:var(--done); }
+.box.notion{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+.box.notion small{ color:var(--line); }
+.arrow{ color:var(--muted); font-weight:700; }
+/* 개념 카드 격자 */
+.cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
+.card{ border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+.card h3{ margin:0 0 4px; color:var(--copper); font-size:.98rem; }
+.card p{ margin:4px 0; font-size:.9rem; }
+.card .like{ color:var(--muted); font-size:.85rem; }
+/* 퀴즈 접기 */
+details{ border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin:8px 0; }
+summary{ cursor:pointer; font-weight:600; }
+details[open] summary{ margin-bottom:6px; }
+.theme-btn{ position:fixed; top:12px; right:12px; border:1px solid var(--line); background:var(--surface);
+  color:var(--ink); border-radius:999px; padding:4px 12px; cursor:pointer; font-size:.85rem; }
+</style>
+</head>
+<body>
+<!-- 다크/라이트 모드 바꾸기 버튼 -->
+<button class="theme-btn" onclick="toggleTheme()">🌓 테마</button>
+<main>
+
+<h1>Notion 스타터킷 개선 정리</h1>
+<p class="meta">2026-12-12 · 폴더 <code>Practice/claude-nextjs-starterkit</code> · 커밋 7개 (<code>709cb33</code> ~ <code>98a2d10</code>)</p>
+
+<nav class="section" style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 24px;margin-bottom:16px">
+  <strong>목차</strong>
+  <ol>
+    <li><a href="#s1">한눈에 보기</a></li>
+    <li><a href="#s2">8단계로 한 일</a></li>
+    <li><a href="#s3">데이터가 흐르는 길</a></li>
+    <li><a href="#s4">새로 나온 개념 카드</a></li>
+    <li><a href="#s5">막혔다 푼 일 4가지</a></li>
+    <li><a href="#s6">Notion 연결하는 법</a></li>
+    <li><a href="#s7">새 프로그램 만들 때</a></li>
+    <li><a href="#s8">아직 남은 일</a></li>
+    <li><a href="#s9">내 말로 설명해 보기</a></li>
+  </ol>
+</nav>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <h2>1. 한눈에 보기</h2>
+  <p>목표: 이 스타터킷을 <strong>"복사하면 바로 Notion 프로그램을 시작할 수 있는 틀"</strong>로 만들기.
+  그래서 <strong>필요 없는 것은 빼고(A)</strong>, <strong>Notion 연결에 꼭 필요한 기초 공사를 넣었어요(B)</strong>.</p>
+  <div class="note">🏠 비유: 전에 살던 사람의 짐(포트폴리오·가짜 데이터)을 빼고, 새로 이사 올 가게(Notion 프로그램)를 위해 <strong>전기·수도(환경변수·Notion 연결)</strong>를 미리 깔아 둔 것.</div>
+  <table>
+    <tr><th></th><th>전 (Before)</th><th>후 (After)</th></tr>
+    <tr><td>홈 화면</td><td>포트폴리오 소개 (히어로·섹션 카드·연락처)</td><td>앱 이름 + "대시보드로 가기" 버튼만</td></tr>
+    <tr><td>대시보드</td><td>가짜 매출 숫자 카드 4개</td><td>진짜 Notion 목록 + 새 항목 추가 입력창</td></tr>
+    <tr><td>Notion</td><td>연결 없음</td><td>읽기·쓰기·캐시·오류 안내까지 완성</td></tr>
+    <tr><td>비밀값</td><td>관리 방법 없음</td><td><code>.env.example</code> 안내문 + 자동 검사</td></tr>
+    <tr><td>코드 모양</td><td>세미콜론 있는 파일/없는 파일 섞임</td><td>prettier 규칙 하나로 통일</td></tr>
+    <tr><td>잡동사니</td><td>실험 파일 3개, 쓰지 않는 부품, 예제 페이지</td><td>정리 완료</td></tr>
+  </table>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <h2>2. 8단계로 한 일</h2>
+  <p>규칙: <strong>한 번에 하나씩</strong>, 단계마다 설명 → 허락 → 실행 → 검사(<code>lint</code>·<code>build</code>) → 커밋.</p>
+
+  <div class="step"><div class="num">1</div><div>
+    <h3>실험 파일 삭제 + 테스트 훅 끄기 <span class="tag">커밋 없음 (git 밖 파일)</span></h3>
+    <ul>
+      <li><b>무엇을:</b> <code>hook-test.txt</code>, <code>test.txt</code>, <code>src/hook-test.ts</code> 삭제. 그리고 <code>hook-test.txt</code>에 계속 기록하던 <b>테스트 훅</b>을 설정에서 뺌.</li>
+      <li><b>왜:</b> 연습 흔적이고, 기록 파일에 세션 정보까지 쌓이고 있었음.</li>
+      <li><b>비유:</b> 쓰레기만 치우면 소용없고, 쓰레기를 계속 넣던 <b>자동 투입구</b>도 막아야 함.</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="num">2</div><div>
+    <h3><code>cn</code> 함수를 표준 부품으로 교체 <span class="tag">709cb33</span></h3>
+    <ul>
+      <li><b>무엇을:</b> 출처가 불분명한 <code>cn</code> 패키지 대신 shadcn 표준인 <code>clsx</code> + <code>tailwind-merge</code>.</li>
+      <li><b>왜:</b> <code>cn("p-2", "p-4")</code>처럼 Tailwind 클래스가 겹칠 때 뒤의 것만 남겨야 하는데, 비표준 부품은 이걸 보장 못 함. shadcn 부품을 더 받을 때 문제가 될 수 있음.</li>
+      <li><b>비유:</b> 정품 자리에 끼워진 호환품을 정품으로 바꿈. 함수 이름은 그대로라 다른 파일은 안 고쳐도 됐음.</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="num">3</div><div>
+    <h3>포트폴리오·데모 걷어내기 + 간단한 시작 화면 <span class="tag">200d6b5</span></h3>
+    <ul>
+      <li><b>지운 것:</b> 홈 섹션 부품 4개(<code>components/sections/</code>), 부품 진열장 <code>/examples</code> 페이지.</li>
+      <li><b>바꾼 것:</b> 홈 = 이름 + 버튼만. <code>site-config.ts</code> 이름을 "Notion 스타터킷"으로, 메뉴는 홈·대시보드만.</li>
+      <li><b>일부러 남긴 것:</b> <code>components/ui/</code>의 안 쓰는 부품들. 쓰지 않는 파일은 완성품에 안 들어가서 비용이 0이고, Notion 열 종류와 짝이 맞아 나중에 바로 씀.
+        <br>(선택 열 → <code>Select</code>, 체크박스 열 → <code>Checkbox</code>, 긴 글 → <code>Textarea</code>)</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="num">4</div><div>
+    <h3>prettier 설정 + 편의 명령 <span class="tag">9c561cd</span></h3>
+    <ul>
+      <li><b>무엇을:</b> <code>.prettierrc</code>(세미콜론 없음, 2칸) + <code>npm run format</code>, <code>format:check</code>, <code>typecheck</code>.</li>
+      <li><b>왜:</b> prettier는 설치만 되고 규칙표가 없었음 → 파일마다 모양이 들쭉날쭉. (아래 5번 "막혔다 푼 일" ②)</li>
+      <li><b>비유:</b> 교정 담당자에게 "우리 회사 문서 양식"을 처음으로 건네줌.</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="num">5</div><div>
+    <h3>환경변수 체계 <span class="tag">69d16b5</span></h3>
+    <ul>
+      <li><b>무엇을:</b> <code>.env.example</code>(비밀값 이름만 적은 안내문) + <code>lib/env.ts</code>(값이 다 있는지 zod로 검사).</li>
+      <li><b>왜:</b> 토큰이 빠지면 엉뚱한 에러 대신 "<code>NOTION_TOKEN</code>이 없어요"라고 정확히 알려 주게.</li>
+      <li><b>비유:</b> 열쇠(<code>.env.local</code>)는 내 주머니에만, "이런 열쇠가 필요해요" 안내문(<code>.env.example</code>)만 공유.</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="num">6</div><div>
+    <h3>Notion에서 읽어 와서 대시보드에 보여주기 <span class="tag">16f03e5</span></h3>
+    <ul>
+      <li><b>무엇을:</b> 공식 도구 <code>@notionhq/client</code> 설치, <code>lib/notion/</code>에 연결·값 꺼내기·조회 파일, 목록 화면 부품.</li>
+      <li><b>똑똑한 점:</b> 어떤 DB를 연결해도 동작. 제목 열은 이름을 몰라도 찾고, 처음 나오는 "상태/선택" 열과 "날짜" 열을 알아서 보여줌.</li>
+      <li><b>세 가지 화면:</b> 설정 없음 → 설정 안내 / 실패 → 오류 안내 카드 / 성공 → 목록.</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="num">7</div><div>
+    <h3>Notion에 새 항목 추가하기 <span class="tag">6c0258f</span></h3>
+    <ul>
+      <li><b>무엇을:</b> 대시보드 입력창 → 서버 액션 → Notion 저장 → 목록 즉시 갱신 → 알림(토스트).</li>
+      <li><b>안전장치:</b> 입력 규칙을 브라우저와 서버가 <b>같이</b> 검사 (빈칸·200자 초과 막기).</li>
+      <li><b>실제 브라우저로 확인:</b> 빈칸 → "제목을 입력해 주세요." / 가짜 토큰 → "Notion에 저장하지 못했어요…" 알림.</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="num">8</div><div>
+    <h3>문서 갱신 <span class="tag">98a2d10</span></h3>
+    <ul>
+      <li><code>my-app/README.md</code>: Notion 연결 순서, 명령어, 폴더 구조, 데이터 흐름.</li>
+      <li><code>CLAUDE.md</code> / <code>AGENTS.md</code>: 옛 설명(섹션 메뉴 자동 생성) 삭제, Notion 규칙 추가. <code>AGENTS.md</code>에 잘못 바뀌어 있던 이름 3군데(<code>Codex-nextjs-starterkit</code> 등)도 바로잡음.</li>
+      <li>이 설명 페이지.</li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <h2>3. 데이터가 흐르는 길</h2>
+  <p>초록 상자 = <b>브라우저</b>(사용자 컴퓨터), 갈색 상자 = <b>서버</b>(우리 Next.js), 검은 상자 = <b>Notion</b>.
+  토큰은 <b>서버 상자에만</b> 있어요.</p>
+
+  <h3>📖 읽기 (대시보드를 열 때)</h3>
+  <div class="flow">
+    <div class="box">page.tsx<small>설정 있나 확인</small></div><span class="arrow">→</span>
+    <div class="box">NotionItemList<small>목록 화면 부품</small></div><span class="arrow">→</span>
+    <div class="box">getNotionItems()<small>캐시 약 1분</small></div><span class="arrow">→</span>
+    <div class="box notion">Notion<small>dataSources.query</small></div>
+  </div>
+  <p style="font-size:.9rem">캐시에 답이 있으면 Notion까지 가지 않고 바로 돌아와요. (Notion은 1초에 약 3번만 부를 수 있어서)</p>
+
+  <h3>✏️ 쓰기 ("추가" 버튼을 누를 때)</h3>
+  <div class="flow">
+    <div class="box browser">CreateItemForm<small>① 규칙 검사</small></div><span class="arrow">→</span>
+    <div class="box">createItemAction<small>② 서버 재검사</small></div><span class="arrow">→</span>
+    <div class="box">createNotionItem()<small>③ 제목 열 찾아 저장</small></div><span class="arrow">→</span>
+    <div class="box notion">Notion<small>pages.create</small></div>
+  </div>
+  <div class="flow">
+    <span class="arrow">→</span>
+    <div class="box">updateTag<small>④ 목록 캐시 버리기</small></div><span class="arrow">→</span>
+    <div class="box browser">토스트 알림<small>⑤ 성공/실패 표시</small></div>
+  </div>
+  <div class="note">🍽️ 비유: 손님(브라우저)은 주문서만 내고, 금고 열쇠(토큰)가 필요한 일은 주방(서버)에서 처리. 새 음식이 나오면 "오늘의 메뉴판"(캐시)을 바로 새로 씀.</div>
+
+  <h3>📁 파일 지도 (<code>my-app/</code> 안)</h3>
+<pre>lib/
+├─ env.ts            비밀값 검사                 🔒 서버 전용
+└─ notion/
+   ├─ client.ts      Notion 공용 전화기          🔒 서버 전용
+   ├─ properties.ts  택배 상자 뜯어 주는 직원     (값 꺼내기 도우미)
+   ├─ queries.ts     읽기 (캐시)                 🔒 서버 전용
+   ├─ mutations.ts   쓰기                        🔒 서버 전용
+   └─ schemas.ts     입력 규칙표                 🌐 브라우저·서버 공용
+components/notion/
+   ├─ notion-item-list.tsx   목록 화면
+   └─ create-item-form.tsx   추가 입력창 ("use client")
+app/(dashboard)/dashboard/
+   ├─ page.tsx       대시보드 화면
+   └─ actions.ts     서버 액션 ("use server")</pre>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <h2>4. 새로 나온 개념 카드</h2>
+  <div class="cards">
+    <div class="card"><h3>환경변수 (.env.local)</h3>
+      <p>코드 밖에 따로 두는 설정값. 비밀번호 같은 값은 코드에 직접 쓰지 않고 여기 둬요.</p>
+      <p class="like">비유: 집 열쇠는 문서에 적지 않고 주머니에.</p></div>
+    <div class="card"><h3>server-only</h3>
+      <p>파일 맨 위 <code>import "server-only"</code>. 브라우저용 코드가 이 파일을 불러오면 빌드가 멈춰요.</p>
+      <p class="like">비유: "직원 외 출입 금지" 표지판.</p></div>
+    <div class="card"><h3>데이터 소스 ID</h3>
+      <p>지금 Notion API에서 "어느 표를 읽을지" 가리키는 번호. 예전엔 데이터베이스 ID를 썼어요.</p>
+      <p class="like">공식 notion-sdk-js 저장소에서 확인.</p></div>
+    <div class="card"><h3>캐시 ("use cache")</h3>
+      <p>한 번 받은 답을 잠시 저장해 두고 다시 씀. <code>cacheLife("minutes")</code>로 얼마나 오래 쓸지 정해요.</p>
+      <p class="like">비유: 자주 묻는 질문의 답을 메모해 두기.</p></div>
+    <div class="card"><h3>cacheTag / updateTag</h3>
+      <p>캐시에 이름표를 붙이고(<code>cacheTag</code>), 데이터를 바꾼 뒤 그 이름표 캐시를 바로 버림(<code>updateTag</code>).</p>
+      <p class="like">비유: 메모지에 "메뉴판" 라벨 → 메뉴 바뀌면 그 메모만 찢기.</p></div>
+    <div class="card"><h3>connection()</h3>
+      <p>"이 부분은 빌드 때 미리 그리지 말고, 손님이 왔을 때 그려라" 표시.</p>
+      <p class="like">비유: 개업 전에 창고에 전화하지 않기.</p></div>
+    <div class="card"><h3>Server Action ("use server")</h3>
+      <p>브라우저에서 부르지만 실제로는 서버에서 실행되는 함수. 그래서 토큰을 숨긴 채 Notion에 쓸 수 있어요.</p>
+      <p class="like">비유: 주문서(브라우저) → 주방(서버).</p></div>
+    <div class="card"><h3>이중 검사 (zod)</h3>
+      <p>같은 규칙표(<code>schemas.ts</code>)로 브라우저에서 한 번, 서버에서 한 번 더 검사.</p>
+      <p class="like">비유: 입구 안내원 + 금고 경비원.</p></div>
+    <div class="card"><h3>Suspense</h3>
+      <p>느린 부분을 기다리는 동안 회색 뼈대 화면을 먼저 보여줌.</p>
+      <p class="like">비유: 음식 나오기 전에 빈 접시부터 깔기.</p></div>
+    <div class="card"><h3>훅 (Hook)</h3>
+      <p>Claude가 어떤 일을 할 때마다 자동으로 실행되는 규칙. 이 프로젝트엔 "파일 고치면 prettier로 정리" 훅이 있어요.</p>
+      <p class="like">비유: 자동 교정 담당자.</p></div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <h2>5. 막혔다 푼 일 4가지</h2>
+  <p style="font-size:.9rem;color:var(--muted)">형식: 증상 → 원인 → 해결 → 배운 점 (오류해결기록 서식과 같음)</p>
+
+  <h3>① 지운 파일이 다시 생겨요</h3>
+  <ul>
+    <li><b>증상:</b> <code>hook-test.txt</code>는 지워도 명령을 실행할 때마다 다시 생길 상황.</li>
+    <li><b>원인:</b> <code>.claude/settings.local.json</code>과 <code>.codex/hooks.json</code>에 "명령 실행 전에 이 파일에 기록해라" 훅이 켜져 있었음.</li>
+    <li><b>해결:</b> 그 훅만 빼고(Slack 알림 훅은 유지) 파일 삭제. 이후 다시 안 생기는 것 확인.</li>
+    <li><b>배운 점:</b> 결과물만 지우지 말고 <b>만들어 내는 원인</b>을 찾기.</li>
+  </ul>
+
+  <h3>② 세미콜론이 있는 파일, 없는 파일이 섞여 있어요</h3>
+  <ul>
+    <li><b>증상:</b> 제가 세미콜론 없이 쓴 <code>utils.ts</code>가 저장 후 세미콜론이 붙어 있음. prettier 검사에서 21개 파일 경고.</li>
+    <li><b>원인:</b> 자동 정리 훅(<code>format.cjs</code>)이 <b>규칙표 없이</b> prettier 기본값(세미콜론 붙이기)으로 정리하고 있었음. 처음엔 줄바꿈(CRLF/LF) 문제인 줄 알았는데 아니었음.</li>
+    <li><b>해결:</b> <code>.prettierrc</code>를 만들고 <code>npm run format</code>으로 한 번에 통일. 이제 훅도 같은 규칙을 따름.</li>
+    <li><b>배운 점:</b> 첫 추측이 틀릴 수 있음 → <b>실제 차이(diff)를 열어 보고</b> 원인을 확정하기.</li>
+  </ul>
+
+  <h3>③ 지운 페이지를 찾는다며 빌드 에러</h3>
+  <ul>
+    <li><b>증상:</b> <code>Cannot find module '…/examples/page.js'</code></li>
+    <li><b>원인:</b> 예전 개발 서버가 만들어 둔 임시 타입 파일(<code>.next/dev/types</code>)이 옛 안내도를 들고 있었음. 우리 코드 문제가 아님.</li>
+    <li><b>해결:</b> 그 임시 폴더만 지우고 다시 빌드 → 통과. (개발 서버를 켜면 자동으로 새로 생김)</li>
+    <li><b>배운 점:</b> 에러가 가리키는 파일이 <b>내가 쓴 파일인지, 자동 생성 파일인지</b> 먼저 보기.</li>
+  </ul>
+
+  <h3>④ 토큰이 틀리면 빌드 자체가 실패해요</h3>
+  <ul>
+    <li><b>증상:</b> 가짜 토큰으로 <code>npm run build</code> → <code>API token is invalid</code> + <code>Error occurred prerendering page "/dashboard"</code></li>
+    <li><b>원인:</b> Next.js가 빌드 때 대시보드를 미리 그리면서 Notion을 실제로 불렀고, 캐시 안에서 난 에러는 <code>try/catch</code>로 잡아도 빌드를 멈춤.</li>
+    <li><b>해결:</b> 목록 부품 맨 앞에 <code>await connection()</code> → 방문할 때만 그림. 빌드 통과, 화면에는 오류 안내 카드.</li>
+    <li><b>배운 점:</b> "언제 실행되는가(빌드 때 vs 방문할 때)"가 중요. 외부 서비스는 빌드에 묶지 않기.</li>
+  </ul>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <h2>6. Notion 연결하는 법 (진짜 DB로 시험할 때)</h2>
+  <ol>
+    <li><a href="https://www.notion.so/profile/integrations" target="_blank" rel="noopener">notion.so/profile/integrations</a>에서 <b>내부 통합</b> 만들기 → 토큰 복사</li>
+    <li>시험용 DB 만들기 (예: "할 일" DB — <code>이름</code>(제목), <code>상태</code>(선택), <code>날짜</code>)</li>
+    <li>그 DB 페이지 오른쪽 위 <code>···</code> → <b>연결(Connections)</b> → 1번 통합 추가 <span style="color:var(--warn)">← 제일 많이 빠뜨리는 단계</span></li>
+    <li>DB 설정에서 <b>데이터 소스 ID 복사</b></li>
+    <li><code>my-app/.env.example</code>을 복사해 <code>.env.local</code>로 이름 바꾸고 두 값 채우기</li>
+    <li><code>npm run dev</code>를 껐다 켜고 <code>http://localhost:3000/dashboard</code> 열기</li>
+  </ol>
+  <div class="warn">⚠️ 토큰은 비밀번호와 같아요. 채팅창·코드에 붙여 넣지 말고 <code>.env.local</code>에만.</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <h2>7. 새 프로그램을 만들 때 고칠 곳</h2>
+  <table>
+    <tr><th>순서</th><th>파일</th><th>무엇을</th></tr>
+    <tr><td>1</td><td><code>lib/site-config.ts</code></td><td>이름, 설명, 메뉴</td></tr>
+    <tr><td>2</td><td><code>lib/notion/queries.ts</code></td><td><code>NotionItem</code> 모양과 가져올 열 (예: <code>getSelect(page.properties, "상태")</code>)</td></tr>
+    <tr><td>3</td><td><code>lib/notion/schemas.ts</code> + <code>mutations.ts</code></td><td>입력받을 열과 저장 방식</td></tr>
+    <tr><td>4</td><td><code>app/(dashboard)/새폴더/page.tsx</code></td><td>새 화면 + <code>dashboardNav</code>에 메뉴 추가</td></tr>
+  </table>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <h2>8. 아직 남은 일</h2>
+  <ul>
+    <li>🔲 <b>진짜 Notion DB로 시험</b> — 지금은 "실패할 때 안내가 잘 나오는지"까지만 확인함. 성공 경로(목록 표시·추가)는 DB 준비 후 확인.</li>
+    <li>🔲 <b>인증(로그인)</b> — 지금 <code>/login</code>은 폼 예시일 뿐. 혼자 쓰면 생략, 여러 명이 쓰면 그때 결정.</li>
+    <li>✅ <b>설정 파일·문서 커밋</b> — <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>.claude/</code>, <code>.codex/</code>, <code>.agents/</code>, <code>.mcp.json</code>, <code>docs/</code>를 올림. 루트 <code>.gitignore</code>로 <code>.env*</code>(Slack 주소 등)와 개인 설정은 제외.</li>
+    <li>✅ <b>헤더 로그인 버튼 제거 + GitHub에 올림(push)</b> — 사이트 확인 중 발견한 가짜 로그인 버튼을 뺌.</li>
+  </ul>
+  <div class="ok">✅ 모든 단계에서 <code>lint</code> · <code>typecheck</code> · <code>format:check</code> · <code>build</code> 통과.</div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <h2>9. 내 말로 설명해 보기</h2>
+  <p>먼저 스스로 답해 보고, 눌러서 확인해 보세요.</p>
+  <details><summary>Q1. 토큰을 <code>.env.local</code>에 두고 <code>.env.example</code>만 git에 올리는 이유는?</summary>
+    토큰은 비밀 열쇠라서 인터넷(GitHub)에 올라가면 안 돼요. 대신 "어떤 열쇠가 필요한지" 안내문만 올려서, 다른 사람(미래의 나)이 뭘 채워야 하는지 알게 해요.</details>
+  <details><summary>Q2. 브라우저에서 이미 검사했는데 서버에서 또 검사하는 이유는?</summary>
+    브라우저 검사는 사용자가 마음먹으면 건너뛸 수 있어요. 서버는 진짜 금고 앞이라 한 번 더 확인해야 안전해요. 같은 <code>schemas.ts</code>를 쓰니 규칙이 어긋날 일도 없어요.</details>
+  <details><summary>Q3. 캐시를 쓰는 이유와, 항목을 추가한 뒤 <code>updateTag</code>를 부르는 이유는?</summary>
+    Notion은 1초에 약 3번만 부를 수 있어서, 답을 잠시 저장해 두고 재사용해요. 그런데 새 항목을 넣으면 저장해 둔 답이 옛날 것이 되니까, 그 이름표의 캐시를 바로 버려서 새 목록이 보이게 해요.</details>
+  <details><summary>Q4. <code>await connection()</code>이 없으면 무슨 일이 생겼나?</summary>
+    빌드할 때 Next.js가 대시보드를 미리 그리면서 Notion을 불렀고, 토큰이 틀리면 빌드 전체가 실패했어요. <code>connection()</code>으로 "방문할 때 그려라"라고 하니 빌드가 Notion 상태와 상관없어졌어요.</details>
+  <details><summary>Q5. 안 쓰는 <code>components/ui</code> 부품을 지우지 않은 이유는?</summary>
+    쓰지 않는 파일은 완성품에 들어가지 않아 손해가 없고, Notion 열 종류(선택·체크박스·긴 글)와 짝이 맞아 나중에 Notion 입력 폼을 만들 때 바로 쓸 수 있어서요.</details>
+  <details><summary>Q6. 세미콜론이 섞였던 진짜 원인은?</summary>
+    자동 정리 훅이 규칙표(<code>.prettierrc</code>) 없이 prettier 기본값으로 정리하면서, 훅이 손댄 파일에만 세미콜론이 붙었어요.</details>
+</section>
+
+</main>
+<script>
+// 테마 버튼: 누를 때마다 밝게 ↔ 어둡게
+function toggleTheme(){
+  const root = document.documentElement;
+  const isDark = root.dataset.theme
+    ? root.dataset.theme === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = isDark ? "light" : "dark";
+}
+</script>
+</body>
+</html>
