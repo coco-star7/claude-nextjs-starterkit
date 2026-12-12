@@ -47,9 +47,12 @@ export function LoginForm() {
 
   // 검사를 통과했을 때만 실행됩니다. 여기에 서버 요청(API 호출)을 넣으면 됩니다.
   function onSubmit(values: LoginValues) {
-    toast.success("검사를 통과했어요! (예시: 실제 로그인은 연결되어 있지 않아요)", {
-      description: values.email,
-    })
+    toast.success(
+      "검사를 통과했어요! (예시: 실제 로그인은 연결되어 있지 않아요)",
+      {
+        description: values.email,
+      }
+    )
   }
 
   return (
@@ -75,7 +78,9 @@ export function LoginForm() {
                     autoComplete="email"
                     aria-invalid={fieldState.invalid}
                   />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />
@@ -92,7 +97,9 @@ export function LoginForm() {
                     autoComplete="current-password"
                     aria-invalid={fieldState.invalid}
                   />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />

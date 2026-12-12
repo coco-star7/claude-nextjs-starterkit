@@ -23,7 +23,11 @@ export default function HomePage() {
           {siteConfig.description}
         </p>
         {/* 링크를 버튼 모양으로 그리기 위해 render + nativeButton={false} 사용 */}
-        <Button size="lg" render={<Link href="/dashboard" />} nativeButton={false}>
+        <Button
+          size="lg"
+          render={<Link href="/dashboard" />}
+          nativeButton={false}
+        >
           대시보드로 가기
           <ArrowRight data-icon="inline-end" />
         </Button>

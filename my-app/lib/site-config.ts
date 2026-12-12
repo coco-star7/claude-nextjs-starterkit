@@ -18,7 +18,8 @@ export const siteConfig = {
   // 사이트 이름 → 헤더 로고, 브라우저 탭 제목에 쓰입니다.
   name: "Notion 스타터킷",
   // 사이트 설명 → 시작 화면과 검색 결과에 보이는 문장입니다.
-  description: "Notion과 연동되는 프로그램을 빠르게 시작하기 위한 템플릿입니다.",
+  description:
+    "Notion과 연동되는 프로그램을 빠르게 시작하기 위한 템플릿입니다.",
 
   // 외부 링크 모음 → SNS, 연락처 등을 이곳에 추가합니다.
   links: {

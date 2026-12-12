@@ -27,7 +27,9 @@ export function NavLink({
 
   // 홈("/")은 정확히 같을 때만, 나머지는 하위 주소(/dashboard/abc)도 "현재 페이지"로 봅니다.
   const isActive =
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`)
 
   return (
     <Link

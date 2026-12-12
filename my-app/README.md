@@ -5,17 +5,17 @@
 
 ## 기술 스택
 
-| 역할 | 사용한 것 |
-|---|---|
-| 프레임워크 | Next.js 16 (App Router) |
-| 언어 | TypeScript |
-| 스타일 | Tailwind CSS 4 |
-| UI 부품 | shadcn/ui (base-nova 스타일, Base UI 기반) |
-| 아이콘 | lucide-react |
-| 다크모드 | next-themes |
-| 훅 모음 | usehooks-ts |
-| 폼 / 검증 | react-hook-form + zod |
-| 토스트 알림 | sonner |
+| 역할        | 사용한 것                                  |
+| ----------- | ------------------------------------------ |
+| 프레임워크  | Next.js 16 (App Router)                    |
+| 언어        | TypeScript                                 |
+| 스타일      | Tailwind CSS 4                             |
+| UI 부품     | shadcn/ui (base-nova 스타일, Base UI 기반) |
+| 아이콘      | lucide-react                               |
+| 다크모드    | next-themes                                |
+| 훅 모음     | usehooks-ts                                |
+| 폼 / 검증   | react-hook-form + zod                      |
+| 토스트 알림 | sonner                                     |
 
 ## 시작하기
 
@@ -75,7 +75,9 @@ npx shadcn@latest add table accordion
 
 ```tsx
 // 링크를 버튼 모양으로 그리기
-<Button render={<Link href="/login" />} nativeButton={false}>로그인</Button>
+<Button render={<Link href="/login" />} nativeButton={false}>
+  로그인
+</Button>
 ```
 
 **훅이 필요할 때** → 직접 만들기 전에 [usehooks-ts](https://usehooks-ts.com)에서 먼저 찾아보세요.

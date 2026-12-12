@@ -15,9 +15,24 @@ export const metadata: Metadata = { title: "대시보드" }
 
 // 화면 확인용 가짜 데이터입니다. 실제 서비스에서는 서버/DB에서 가져온 값으로 바꾸세요.
 const stats = [
-  { title: "총 매출", value: "₩12,345,000", note: "지난달 대비 +12%", icon: DollarSign },
-  { title: "신규 가입자", value: "+2,350", note: "지난달 대비 +18%", icon: Users },
-  { title: "주문 건수", value: "+12,234", note: "지난달 대비 +5%", icon: CreditCard },
+  {
+    title: "총 매출",
+    value: "₩12,345,000",
+    note: "지난달 대비 +12%",
+    icon: DollarSign,
+  },
+  {
+    title: "신규 가입자",
+    value: "+2,350",
+    note: "지난달 대비 +18%",
+    icon: Users,
+  },
+  {
+    title: "주문 건수",
+    value: "+12,234",
+    note: "지난달 대비 +5%",
+    icon: CreditCard,
+  },
   { title: "활성 사용자", value: "573", note: "최근 1시간", icon: Activity },
 ]
 
@@ -25,7 +40,10 @@ const stats = [
 export default function DashboardPage() {
   return (
     <>
-      <PageHeader title="대시보드" description="서비스 현황을 한눈에 확인하세요." />
+      <PageHeader
+        title="대시보드"
+        description="서비스 현황을 한눈에 확인하세요."
+      />
 
       {/* 모바일 1칸 → 태블릿 2칸 → 데스크톱 4칸 */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -48,7 +66,9 @@ export default function DashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle>최근 활동</CardTitle>
-          <CardDescription>이 영역에 표나 목록을 넣어 확장하세요.</CardDescription>
+          <CardDescription>
+            이 영역에 표나 목록을 넣어 확장하세요.
+          </CardDescription>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
           아직 표시할 활동이 없습니다.

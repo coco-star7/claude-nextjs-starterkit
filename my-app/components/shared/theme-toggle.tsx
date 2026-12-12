@@ -35,8 +35,12 @@ export function ThemeToggle() {
       </DropdownMenuTrigger>
       {/* w-36: 기본값(트리거 너비)이 아이콘 버튼이라 너무 좁아서 직접 지정 */}
       <DropdownMenuContent align="end" className="w-36">
-        <DropdownMenuItem onClick={() => setTheme("light")}>밝게</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("dark")}>어둡게</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("light")}>
+          밝게
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("dark")}>
+          어둡게
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
           시스템 설정
         </DropdownMenuItem>
