@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 /**
  * 메뉴 링크 한 칸. 지금 보고 있는 페이지면 글자를 진하게 강조합니다.
  *
- * `usePathname`은 Next.js에 내장된 기능으로, 현재 주소(예: "/examples")를 알려줍니다.
+ * `usePathname`은 Next.js에 내장된 기능으로, 현재 주소(예: "/dashboard")를 알려줍니다.
  * 별도 라이브러리가 필요 없습니다.
  */
 export function NavLink({
@@ -25,7 +25,7 @@ export function NavLink({
 }) {
   const pathname = usePathname()
 
-  // 홈("/")은 정확히 같을 때만, 나머지는 하위 주소(/examples/abc)도 "현재 페이지"로 봅니다.
+  // 홈("/")은 정확히 같을 때만, 나머지는 하위 주소(/dashboard/abc)도 "현재 페이지"로 봅니다.
   const isActive =
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
 

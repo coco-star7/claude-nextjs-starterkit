@@ -1,65 +1,33 @@
-import { Cta } from "@/components/sections/cta"
-import { EntrySection, type Entry } from "@/components/sections/entry-section"
-import { Hero } from "@/components/sections/hero"
-import { sections } from "@/lib/site-config"
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
+
+import { Container } from "@/components/layout/container"
+import { Button } from "@/components/ui/button"
+import { siteConfig } from "@/lib/site-config"
 
 /**
- * 임시(예시) 카드 데이터.
- * 화면이 잘 나오는지 먼저 확인하려고 코드 안에 직접 적어 둔 내용입니다.
- * 나중에 DB(저장소)에서 가져오는 방식으로 바꾸면 이 부분은 지워집니다.
- * 왼쪽 이름(ai, experience, skills)은 site-config.ts의 섹션 id와 같아야 합니다.
- * (비유: 우편함 번호와 같은 번호의 우편물만 그 칸에 들어가는 방식)
- */
-const tempEntries: Record<string, Entry[]> = {
-  ai: [
-    {
-      id: "ai-1",
-      title: "AI 강의 학습 DB",
-      description: "강의를 듣고 이해한 내용만 골라 정리한 나만의 학습 기록입니다.",
-      tags: ["Claude", "학습"],
-    },
-    {
-      id: "ai-2",
-      title: "Next.js 스타터킷",
-      description: "Claude Code와 함께 만든 웹 개발 시작 템플릿입니다.",
-      tags: ["Next.js", "TypeScript"],
-    },
-  ],
-  experience: [
-    {
-      id: "exp-1",
-      title: "경험 제목 예시",
-      description: "어떤 일을 했고 무엇을 배웠는지 여기에 적습니다.",
-    },
-  ],
-  skills: [
-    {
-      id: "skill-1",
-      title: "웹 프론트엔드",
-      description: "React, Next.js, Tailwind CSS를 배우며 사용하고 있습니다.",
-      tags: ["React", "Next.js", "Tailwind"],
-    },
-  ],
-}
-
-/**
- * 홈 페이지("/"). 섹션 부품을 위에서 아래로 쌓기만 합니다.
- * (레고처럼 조립하는 방식이라, 순서를 바꾸거나 빼기가 쉽습니다)
+ * 홈 페이지("/") = 간단한 시작 화면.
+ * 앱 이름, 한 줄 설명, 대시보드로 가는 버튼만 있습니다.
+ * 어떤 프로그램을 만들든 그대로 쓸 수 있도록 내용을 최소로 두었습니다.
+ * (비유: 건물 1층 로비. 안내 문구와 엘리베이터 버튼만 있으면 충분)
  */
 export default function HomePage() {
   return (
-    <>
-      <Hero />
-      {/* sections 목록(site-config.ts)을 돌면서 섹션을 하나씩 그립니다.
-          섹션을 추가하면 이 줄은 고치지 않아도 자동으로 늘어납니다. */}
-      {sections.map((section) => (
-        <EntrySection
-          key={section.id}
-          section={section}
-          entries={tempEntries[section.id] ?? []}
-        />
-      ))}
-      <Cta />
-    </>
+    <section className="py-20 sm:py-28">
+      <Container className="flex flex-col items-center gap-6 text-center">
+        {/* 이름과 설명은 site-config.ts에서 가져옵니다. (거기만 고치면 여기도 바뀜) */}
+        <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">
+          {siteConfig.name}
+        </h1>
+        <p className="max-w-xl text-lg text-muted-foreground">
+          {siteConfig.description}
+        </p>
+        {/* 링크를 버튼 모양으로 그리기 위해 render + nativeButton={false} 사용 */}
+        <Button size="lg" render={<Link href="/dashboard" />} nativeButton={false}>
+          대시보드로 가기
+          <ArrowRight data-icon="inline-end" />
+        </Button>
+      </Container>
+    </section>
   )
 }
