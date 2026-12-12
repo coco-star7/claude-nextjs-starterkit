@@ -36,7 +36,7 @@ Next.js 16.4 / React 19.3 / Tailwind 4.3 / Zod 4 등 최신 버전입니다. 코
 **라우트 그룹 = 레이아웃 선택.** `my-app/app/` 아래 괄호 폴더는 URL에는 나타나지 않고, 어떤 레이아웃을 쓸지만 정합니다.
 
 - `(marketing)/` — 헤더 + 푸터 (`/` 간단한 시작 화면)
-- `(auth)/` — 가운데 카드 (`/login`, 폼 예시일 뿐 실제 인증 없음. 메뉴에는 없음)
+- `(auth)/` — 가운데 카드 (`/login`, 폼 예시일 뿐 실제 인증 없음. 메뉴·헤더 어디에도 링크가 없음. 인증을 붙이면 `site-header.tsx` 주석의 버튼 코드를 되살림)
 - `(dashboard)/` — 사이드바 (`/dashboard`: Notion 목록 + 추가 폼, `actions.ts`에 서버 액션)
 
 새 페이지는 원하는 그룹 안에 `폴더/page.tsx`로 만듭니다. 루트 `app/layout.tsx`가 `ThemeProvider`(next-themes, class 방식 다크모드) → `TooltipProvider` → `Toaster`를 전체에 씌웁니다.
@@ -54,6 +54,8 @@ Next.js 16.4 / React 19.3 / Tailwind 4.3 / Zod 4 등 최신 버전입니다. 코
 - `schemas.ts` — zod 입력 규칙. 브라우저 폼과 서버 액션이 함께 쓰므로 서버 전용 코드를 넣지 않음
 
 환경변수는 `lib/env.ts`의 `getServerEnv()`로만 읽습니다(호출할 때 zod 검사). 새 변수는 `envSchema`와 `.env.example`에 함께 추가합니다.
+
+**`.env.local`은 두 곳입니다.** Notion 값은 `my-app/.env.local`, Slack 알림 훅(`.claude/hooks/slack-notify.js`)의 `SLACK_WEBHOOK_URL`은 **저장소 루트의 `.env.local`** 에서 읽습니다. 둘 다 `.gitignore`(`my-app/.gitignore`, 루트 `.gitignore`)로 제외됩니다.
 
 ## 이 프로젝트만의 규칙
 
