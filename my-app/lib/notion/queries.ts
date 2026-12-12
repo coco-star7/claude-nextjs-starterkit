@@ -1,6 +1,6 @@
 import "server-only"
 
-import { isFullPage } from "@notionhq/client"
+import { isFullDataSource, isFullPage } from "@notionhq/client"
 import { cacheLife, cacheTag } from "next/cache"
 
 import { getServerEnv } from "@/lib/env"
@@ -21,6 +21,8 @@ import {
 
 // 캐시 이름표. 나중에 "이 이름표가 붙은 캐시를 새로고침해!"라고 할 때 씁니다.
 export const NOTION_ITEMS_TAG = "notion-items"
+// DB 구조(열 구성)용 이름표. 항목을 추가해도 구조는 그대로라 따로 둡니다.
+export const NOTION_SCHEMA_TAG = "notion-schema"
 
 // 화면에 넘겨줄 한 줄(항목)의 모양
 export type NotionItem = {
@@ -63,4 +65,34 @@ export async function getNotionItems(): Promise<NotionItem[]> {
         lastEditedTime: page.last_edited_time,
       }))
   )
+}
+
+/**
+ * 데이터 소스(DB)에서 "제목 열"의 이름을 찾아 돌려줍니다. (예: "이름", "Name")
+ *
+ * 새 항목을 만들 때 "어느 열에 제목을 넣을지" 알아야 해서 필요합니다.
+ * DB 구조(열 구성)는 거의 바뀌지 않으므로 몇 시간 동안 캐시해 둡니다.
+ */
+export async function getTitlePropertyName(): Promise<string> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag(NOTION_SCHEMA_TAG)
+
+  const dataSource = await getNotionClient().dataSources.retrieve({
+    data_source_id: getServerEnv().NOTION_DATA_SOURCE_ID,
+  })
+  if (!isFullDataSource(dataSource)) {
+    throw new Error(
+      "데이터 소스 정보를 다 받지 못했어요. 통합 연결을 확인해 주세요."
+    )
+  }
+
+  // 열 목록에서 종류가 "title"인 열의 이름(키)을 찾습니다.
+  const titleName = Object.entries(dataSource.properties).find(
+    ([, property]) => property.type === "title"
+  )?.[0]
+  if (!titleName) {
+    throw new Error("이 데이터 소스에서 제목 열을 찾지 못했어요.")
+  }
+  return titleName
 }

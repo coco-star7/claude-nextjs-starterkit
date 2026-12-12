@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { Settings } from "lucide-react"
 
+import { CreateItemForm } from "@/components/notion/create-item-form"
 import { NotionItemList } from "@/components/notion/notion-item-list"
 import { EmptyState } from "@/components/shared/empty-state"
 import { PageHeader } from "@/components/shared/page-header"
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: "대시보드" }
  * 대시보드 페이지: 연결한 Notion 데이터베이스의 항목을 보여줍니다.
  *
  * - 환경변수(.env.local)가 없으면 → 설정 방법 안내
- * - 있으면 → Notion 목록 (불러오는 동안은 회색 뼈대 화면)
+ * - 있으면 → 새 항목 추가 폼 + Notion 목록 (불러오는 동안은 회색 뼈대 화면)
  */
 export default function DashboardPage() {
   return (
@@ -26,11 +27,15 @@ export default function DashboardPage() {
       />
 
       {isNotionConfigured() ? (
-        // Suspense: 목록을 기다리는 동안 fallback(뼈대 화면)을 먼저 보여줍니다.
-        // (비유: 음식이 나오기 전에 빈 접시부터 깔아 두기)
-        <Suspense fallback={<ListSkeleton />}>
-          <NotionItemList />
-        </Suspense>
+        <div className="flex flex-col gap-4">
+          {/* 새 항목 추가 폼 (Notion에 바로 저장) */}
+          <CreateItemForm />
+          {/* Suspense: 목록을 기다리는 동안 fallback(뼈대 화면)을 먼저 보여줍니다.
+              (비유: 음식이 나오기 전에 빈 접시부터 깔아 두기) */}
+          <Suspense fallback={<ListSkeleton />}>
+            <NotionItemList />
+          </Suspense>
+        </div>
       ) : (
         <EmptyState
           icon={Settings}
